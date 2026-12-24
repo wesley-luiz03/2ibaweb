@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const API_KEY = process.env.YOUTUBE_API_KEY || "AIzaSyD2At_JIyvutq9yn3zp8IY6rJRX0O9Eqnk";
+  const API_KEY = process.env.YOUTUBE_API_KEY;
   const CHANNEL_ID = "UCuaUF3X63EgsfuRkxwYRHBQ";
   const FALLBACK_ID = "q8Qgy9_-niw"; // Transmissão de referência
+
+  if (!API_KEY) {
+    console.warn("[YouTube API] YOUTUBE_API_KEY não configurada; usando vídeo de referência.");
+    return NextResponse.json({ videoId: FALLBACK_ID });
+  }
 
   try {
     const url = `https://www.googleapis.com/youtube/v3/search?key=${API_KEY}&channelId=${CHANNEL_ID}&part=snippet&type=video&order=date&maxResults=15`;
 
-    console.log("[YouTube API] Buscando vídeos com maxResults=15 para ordenação por data no título:", url);
+    console.log("[YouTube API] Buscando vídeos com maxResults=15 para ordenação por data no título");
     const response = await fetch(url, { next: { revalidate: 300 } });
 
     if (response.ok) {
